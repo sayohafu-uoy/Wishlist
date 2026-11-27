@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de deseos de Valera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, a joke between friends
+   IDEA: a fry-shop menu board: hand-painted words, hungry smiling air fryers
+   PICTURE: each fryer drawn as a character with a face, fries in its drawer
+   COLOUR and TYPE: fry yellow ground, black ink, ketchup red accent; Rubik 800
+   LAYOUT: start screen, then an app-like card grid, then a product page with a shop table */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffd23f,#1d1a14);
+  --ink:light-dark(#1b1712,#fff3cf);
+  --soft:light-dark(#5a4a1c,#d8c793);
+  --red:light-dark(#e2321f,#ff5a43);
+  --card:light-dark(#fff8df,#2a251b);
+  --tile:light-dark(#ffe58a,#3a3326);
+  --body:light-dark(#232019,#141210);
+  --body2:light-dark(#3a352b,#2b2720);
+  --line:light-dark(#1b1712,#fff3cf);
+  --green:light-dark(#1f7a3a,#6fd68e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;
+  background-image:radial-gradient(circle at 1px 1px,light-dark(#00000014,#ffffff0d) 1.5px,transparent 0);background-size:22px 22px}
+a{color:inherit}
+h1{font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-weight:800;font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0;text-wrap:balance}
+.name{display:inline-block;background:var(--red);color:#fff;padding:0 .22em;border-radius:.18em;transform:rotate(-2deg)}
+p{margin:0}
+.view{display:none}.view.on{display:block}
+button,.btn{font:500 17px/1.25 Rubik,system-ui,sans-serif;min-height:56px;padding:14px 24px;border-radius:16px;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;
+  border:3px solid var(--line);box-shadow:0 5px 0 var(--line);transition:transform .12s,box-shadow .12s;max-width:100%}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--line)}
+button:active,.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+:focus-visible{outline:4px solid var(--red);outline-offset:4px}
+.yes{background:var(--ink);color:var(--bg)}
+.no{background:var(--card);color:var(--ink);flex-direction:column;gap:2px}
+.no small{font-size:13px;color:var(--soft);font-weight:400}
+.ghost{background:var(--card);color:var(--ink);min-height:44px;font-size:15px;padding:8px 16px;box-shadow:0 3px 0 var(--line);border-width:2px}
+
+/* start */
+#v-home{min-height:100vh;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+#v-home.on{display:grid;place-items:center}
+.hero{max-width:760px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px}
+.hero .fig{width:min(100%,320px)}
+.hero p{color:var(--soft);max-width:34em;text-wrap:balance}
+.btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:6px;width:100%}
+.foot{font-size:13px;color:var(--soft)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:3px solid var(--line)}
+.bar-in{max-width:1180px;margin:0 auto;padding:12px max(4vw,16px);display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;flex:none}
+.brand{flex:1;line-height:1.15}
+.brand b{font-weight:800;font-size:clamp(18px,2.6vw,24px)}
+.brand b .name{font-size:.85em}
+.brand span{display:block;font-size:13px;color:var(--soft)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 40px}
+.lead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:28px}
+.lead p{color:var(--soft);font-size:15px}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px;
+  text-decoration:none;box-shadow:0 6px 0 var(--line);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 10px 0 var(--line)}
+.card:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.tile{background:var(--tile);border-radius:14px;aspect-ratio:4/3;display:grid;place-items:center;position:relative;overflow:hidden}
+.tile svg{width:70%;height:88%}
+.badge{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:13px;font-weight:500;padding:3px 10px;border-radius:99px;transform:rotate(-3deg)}
+.card h3{font-size:20px;line-height:1.2;margin:14px 4px 4px;font-weight:500}
+.price{font-weight:800;font-size:24px;color:var(--red);margin:0 4px;white-space:nowrap}
+.price small{font-size:14px;font-weight:400;color:var(--soft)}
+.desc{margin:8px 4px 0;font-size:15px;color:var(--soft);max-height:4.8em;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+.more{margin:auto 4px 2px;padding-top:12px;font-size:14px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.more i{font-style:normal;transition:transform .15s}.card:hover .more i{transform:translateX(4px)}
+.meter{display:flex;align-items:center;gap:8px;margin:10px 4px 0;font-size:13px;color:var(--soft)}
+.meter span{display:flex;gap:3px}
+.meter em{width:7px;height:18px;border-radius:2px;background:light-dark(#0000001a,#ffffff1f);transform:rotate(8deg)}
+.meter em.f{background:#f2a417;box-shadow:inset 0 -5px #d9861a}
+.note{margin-top:28px;font-size:13px;color:var(--soft);text-align:center}
+
+/* detail */
+.back{margin-bottom:22px}
+.det{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:start}
+.det h1{font-size:clamp(28px,4.4vw,44px)}
+.det .price{font-size:30px;margin:10px 0 0}
+.det .meter{margin:12px 0 0}
+.full{margin-top:18px;color:var(--ink);max-width:62ch}
+.specs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.specs span{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:20px}
+.pc div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px}
+.pc b{display:block;margin-bottom:4px}
+.pc ul{margin:0;padding-left:1.1em;font-size:15px}
+.pc .plus b{color:var(--green)}.pc .minus b{color:var(--red)}
+.shops{margin-top:clamp(28px,4vw,44px)}
+.shops h2{margin-bottom:14px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:3px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 0 var(--line)}
+th,td{padding:14px 16px;text-align:left;border-bottom:2px solid light-dark(#1b17121f,#fff3cf1f);vertical-align:middle}
+th{font-size:13px;font-weight:500;color:var(--soft)}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right;font-weight:800;white-space:nowrap}
+th.num{text-align:right}
+td.go{text-align:right;white-space:nowrap}
+.out{color:var(--soft);text-decoration:line-through}
+.tag{font-size:13px;color:var(--soft)}
+.open{min-height:44px;padding:8px 16px;font-size:15px;background:var(--ink);color:var(--bg);box-shadow:0 3px 0 var(--red);border-width:2px}
+.empty{background:var(--card);border:3px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--soft)}
+
+/* top 1 and chroma */
+.card.top{background:var(--red);color:#fff;border-color:var(--line)}
+.card.top .price,.card.top .desc,.card.top .meter,.card.top .more{color:#fff}
+.card.top .desc{color:#ffe3dc}
+.card.top .tile{background:#fff3e0}
+.card.top .badge,.tile-wrap.top .badge{background:var(--bg);color:var(--ink);font-weight:800;font-size:15px;padding:4px 12px;border:2px solid var(--line)}
+.card.top .meter em{background:#ffffff40}.card.top .meter em.f{background:#ffd23f}
+.tile.chroma{background:#00b140;color:#eaffef}
+.tile.chroma b{font-weight:800;font-size:clamp(18px,2.4vw,22px);text-align:center;padding:0 16%;line-height:1.15;opacity:.9}
+.tile.chroma i{position:absolute;width:26px;height:26px;opacity:.7}
+.tile.chroma i::before,.tile.chroma i::after{content:"";position:absolute;inset:11px 0;background:#eaffef;border-radius:2px;transform:rotate(45deg)}
+.tile.chroma i::after{transform:rotate(-45deg)}
+.tile.chroma i:nth-child(1){top:14px;left:14px}.tile.chroma i:nth-child(2){top:14px;right:14px}
+.tile.chroma i:nth-child(3){bottom:14px;left:14px}.tile.chroma i:nth-child(4){bottom:14px;right:14px}
+.card.chr .price{color:#00a13a;font-size:28px;letter-spacing:.08em}
+.tile-wrap .tile{aspect-ratio:1/1;border:3px solid var(--line);box-shadow:0 6px 0 var(--line);border-radius:22px}
+.tile-wrap.top .tile{border-color:var(--red);box-shadow:0 6px 0 var(--red);border-width:5px}
+
+.tile.photo{background:#fff}
+.tile.photo img{width:88%;height:88%;object-fit:contain;display:block}
+.card.top .tile.photo{background:#fff}
+.emptyrow td{color:var(--soft);font-size:15px;text-align:center;padding:16px}
+
+.steam path{animation:rise 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+.steam path:nth-child(2){animation-delay:.6s}.steam path:nth-child(3){animation-delay:1.2s}
+@keyframes rise{0%{opacity:0;transform:translateY(10px) scaleY(.8)}40%{opacity:.9}100%{opacity:0;transform:translateY(-14px) scaleY(1.1)}}
+.blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){.steam path,.blink{animation:none}button,.btn,.card,.more i{transition:none}}
+@media(max-width:760px){.det{grid-template-columns:1fr}.tile-wrap{max-width:420px;width:100%;margin:0 auto}}
+@media(max-width:600px){
+  .btns{flex-direction:column}.btns button{width:100%}
+    table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding:12px 16px;border-bottom:2px solid light-dark(#1b17121f,#fff3cf1f)}
+  .stack tr:last-child{border-bottom:0}.stack td{border:0;padding:3px 0;text-align:left}
+  .stack td.num,.stack td.go{text-align:left}.stack td.go{padding-top:10px}.stack .open{width:100%}
+}
+</style>
+</head>
+<body>
+
+<section class="view on" id="v-home">
+  <div class="hero">
+    <div class="fig" id="hero-fig" aria-hidden="true"></div>
+    <h1>¡Hola! Has llegado a la lista de deseos de <span class="name">Valera</span></h1>
+    <p>Aquí solo hay una cosa: freidoras de aire. Si buscabas otra cosa, lo sentimos mucho.</p>
+    <div class="btns">
+      <button class="yes" id="b-es" type="button">Lo he entendido todo, continuar</button>
+      <button class="no" id="b-ru" type="button">Ничего не понял, давай дальше на понятном языке<small>(кнопка для тех, кто прогуливал испанский)</small></button>
+    </div>
+    <div class="foot">Elige con sabiduría.</div>
+  </div>
+</section>
+
+<section class="view" id="v-app">
+  <header class="bar"><div class="bar-in">
+    <svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="8" width="48" height="46" rx="13" fill="var(--body)" stroke="var(--line)" stroke-width="3"/><rect x="18" y="14" width="24" height="9" rx="4.5" fill="#111"/><rect x="12" y="32" width="36" height="16" rx="6" fill="var(--red)" stroke="var(--line)" stroke-width="3"/><rect x="23" y="37.5" width="14" height="5" rx="2.5" fill="var(--body)"/></svg>
+    <div class="brand"><b id="t-brand"></b><span id="t-sub"></span></div>
+    <a class="btn ghost" href="#" id="t-home"></a>
+  </div></header>
+  <main class="wrap" id="app"></main>
+</section>
+
+<script>
+{
+  const T = {
+    es: {brand: 'Lista de deseos (Valera no tiene un pelo de tonto)', sub: 'Aquí van las freidoritas, ¡YO!', home: 'Inicio',
+      title: 'Freidoras de aire', lead: 'Toca una para ver dónde comprarla.', more: 'Toca para ver los enlaces', from: 'desde', approx: 'unos', empty: 'Aquí está vacío (de momento, aunque seguramente seguirá así) 🙂',
+      ganas: 'Ganas de Valera', back: '← Volver a la lista', shops: 'Dónde comprar', shop: 'Tienda', price: 'Precio', info: 'Detalles',
+      open: 'Abrir', plus: 'Lo bueno', minus: 'Lo malo', none: 'Todavía no hay enlaces para esta freidora.', soldout: 'agotado',
+      count: n => `Elige con sabiduría · ${n - 1} freidoras y un hueco para la tuya`, note: 'Precios vistos en buscadores y tiendas en noviembre de 2026; algunos son de antes. Comprueba el precio al abrir el enlace.'},
+    ru: {brand: 'Вишлист (губа не дура у Валеры)', sub: 'Вот аэрогрильчики, ЙОУ', home: 'На главную',
+      title: 'Аэрогрили', lead: 'Нажми на любой, чтобы увидеть, где купить.', more: 'Нажми, чтобы посмотреть ссылки', from: 'от', approx: 'около', empty: 'Тут пусто (пока что, но скорее всего и не появится) 🙂',
+      ganas: 'Насколько хочет Валера', back: '← Назад к списку', shops: 'Где купить', shop: 'Магазин', price: 'Цена', info: 'Подробности',
+      open: 'Открыть', plus: 'Плюсы', minus: 'Минусы', none: 'Для этого аэрогриля ссылок пока нет.', soldout: 'нет в наличии',
+      count: n => `Выбирай с умом · ${n - 1} аэрогриля и место для твоего`, note: 'Цены собраны из поиска и магазинов в ноябре 2026, некоторые старее. Проверяй цену, когда откроешь ссылку.'}
+  };
+
+  const P = [
+    {id: 'xiaomi', name: 'Xiaomi Air Fryer Essential 6L', price: 49.99, ganas: 5, top: true, img: 'img/xiaomi.jpg',
+      look: {body: '#f4f3ef', drawer: '#e4e2dc', w: 128, dial: true, light: true},
+      badge: {es: 'TOP 1', ru: 'ТОП 1'}, specs: ['6 L', '1550 W', '80–200 °C', 'Cyclone 360°', {es: 'Temporizador 1–60 min', ru: 'Таймер 1–60 мин'}],
+      desc: {es: 'Exactamente esta está en Blanes y es la HOSTIA, así que creo que irá de lujo. Cesta de 6 litros, 1550 W y aire caliente que gira 360°, así que casi no hace falta darle la vuelta a la comida. Se maneja con una rueda, sin complicaciones. En Amazon tiene 4,6 de 5 estrellas; la gente dice que es muy fácil de usar y de limpiar y que el tamaño es perfecto. Lo malo que repiten: hace algo de ruido, como un secador de pelo, y ocupa bastante en la encimera.',
+             ru: 'Ровно такой стоит в Бланесе — он ПИЗДАТ, поэтому думаю, будет чётко. Корзина на 6 литров, 1550 Вт и горячий воздух по кругу на 360°, так что еду почти не надо переворачивать. Управление одной крутилкой, без заморочек. На Amazon у него 4,6 из 5: пишут, что он очень простой, легко моется и размер идеальный. Из минусов повторяют одно и то же: шумит, как фен, и занимает немало места на столе.'},
+      plus: {es: ['Valera ya lo ha probado en Blanes', 'Grande: 6 L', 'Muy fácil de usar y de limpiar'], ru: ['Валера уже проверил в Бланесе', 'Большой: 6 л', 'Очень простой, легко моется']},
+      minus: {es: ['Hace ruido, como un secador', 'Ocupa bastante sitio', 'Sin pantalla ni programas'], ru: ['Шумит, как фен', 'Занимает много места', 'Нет экрана и программ']},
+      shops: [{name: 'Amazon', price: 49.99, url: 'https://www.amazon.es/Xiaomi-Airfryer-Smart-Essential-BHR8588EU/dp/B0DNKBC4H6'}]},
+    {id: 'create', name: 'CREATE Air Fryer Studio Easy 4,5 L', price: 42.95, ganas: 4, img: 'img/create.jpg',
+      look: {body: '#a9bea0', drawer: '#93a98a', w: 112, light: true},
+      badge: {es: '10 programas', ru: '10 программ'}, specs: ['4,5 L', '1400 W', {es: '10 programas', ru: '10 программ'}, {es: 'Panel táctil', ru: 'Сенсорная панель'}],
+      desc: {es: 'La bonita de la lista: diseño sencillo y elegante, y además se vende en varios colores. Cesta de 4,5 litros para 5–6 raciones según la marca, 1400 W, 10 programas y panel táctil con tiempo y temperatura. Sin BPA ni PFOA y con protección contra sobrecalentamiento. Es un modelo nuevo y todavía hay pocas reseñas en Amazon, así que la calidad real está menos probada que la de las otras.',
+             ru: 'Самый красивый в списке: простой стильный дизайн, и продаётся в нескольких цветах. Корзина 4,5 литра, по словам производителя на 5–6 порций, 1400 Вт, 10 программ и сенсорная панель со временем и температурой. Без BPA и PFOA, есть защита от перегрева. Модель новая, отзывов на Amazon пока мало, так что качество проверено хуже, чем у остальных.'},
+      plus: {es: ['El diseño más bonito', '10 programas y panel táctil', 'Barata'], ru: ['Самый красивый дизайн', '10 программ и сенсорная панель', 'Недорогой']},
+      minus: {es: ['Pocas reseñas todavía', 'Menos potente que la Xiaomi'], ru: ['Пока мало отзывов', 'Слабее, чем Xiaomi']},
+      shops: [{name: 'Amazon', price: 42.95, url: 'https://www.amazon.es/-/en/CREATE-Capacity-Servings-Programs-Temperature/dp/B0H26CCWHR'}]},
+    {id: 'cecotec', name: 'Cecotec Cecofry Fantastik Window 4000', price: 47, approx: true, ganas: 3, img: 'img/cecotec.jpg',
+      look: {body: '#1e1d1b', drawer: '#1e1d1b', w: 108, win: true},
+      badge: {es: 'Con ventana', ru: 'С окошком'}, specs: ['4 L', '1400 W', '80–200 °C', {es: '9 menús', ru: '9 меню'}, {es: 'Ventana', ru: 'Окошко'}],
+      desc: {es: 'La única de la lista con ventana: ves cómo se doran las patatas sin abrir. 4 litros, 1400 W, 9 menús y control táctil. En Amazon es superventas (más de 1000 compras al mes) con 4,5 de 5; la gente destaca la relación calidad-precio, que es facilísima de usar y que todo queda crujiente por fuera y jugoso por dentro. Lo malo: es para unas 2 personas, y algún comprador nota que le falta fuerza y tarda más que otras.',
+             ru: 'Единственный в списке с окошком: видно, как жарится картошка, не открывая. 4 литра, 1400 Вт, 9 меню и сенсорное управление. На Amazon это хит продаж (больше 1000 покупок в месяц) с оценкой 4,5 из 5: хвалят цену за такое качество, простоту и то, что еда хрустящая снаружи и сочная внутри. Минусы: рассчитан примерно на 2 человек, и некоторые пишут, что ему не хватает мощности и готовит дольше других.'},
+      plus: {es: ['Ventana para ver la comida', 'Superventas con 4,5★'], ru: ['Окошко, видно еду', 'Хит продаж с 4,5★']},
+      minus: {es: ['Pequeña: para unas 2 personas', 'Algo lenta según algunos'], ru: ['Маленький: примерно на двоих', 'Некоторым кажется медленным']},
+      shops: [{name: 'Amazon', price: 47, approx: true, url: 'https://www.amazon.es/-/en/Cecotec-Fantastik-Tecnolog%C3%ADa-PerfectCoo-Ajustable/dp/B0BQ1DJ65N'}]},
+    {id: 'tuya', chroma: true, name: {es: 'Cualquier otra que te parezca buena', ru: 'Любой другой, который вы считаете хорошим'}, price: null, ganas: 0,
+      desc: {es: '¿Conoces una freidora de aire mejor? Este hueco es tuyo. Ponla aquí con la imaginación, mándale el enlace a Valera y, si le convence, entra en la lista.',
+             ru: 'Знаешь аэрогриль получше? Это место для тебя. Представь его на зелёном фоне, скинь Валере ссылку, и если зайдёт, он попадёт в список.'}}
+  ];
+
+  const tr = v => typeof v === 'object' && v !== null ? v[lang] : v;
+  const eur = n => n == null ? '???' : (Number.isInteger(n) ? n + ' €' : n.toFixed(2).replace('.', ',') + ' €');
+  let lang = 'es';
+
+  const fryer = (L, face = true) => {
+    const w = L.w, x = 100 - w / 2, top = 24;
+    const panel = L.dial
+      ? `<circle cx="100" cy="48" r="11" fill="#2b2a28"/><rect x="98" y="38" width="4" height="9" rx="2" fill="#f2a417"/>`
+      : `<rect x="74" y="38" width="52" height="20" rx="10" fill="#111" stroke="var(--line)" stroke-width="2"/><text x="100" y="53" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="12" fill="#ff7a3d">200°</text>`;
+    const eyeCol = L.light ? '#1b1712' : '#ffd23f';
+    const faceSvg = face ? `<g class="blink"><circle cx="86" cy="76" r="5" fill="${eyeCol}"/><circle cx="114" cy="76" r="5" fill="${eyeCol}"/></g><path d="M92 86q8 7 16 0" fill="none" stroke="${eyeCol}" stroke-width="3.5" stroke-linecap="round"/><circle cx="76" cy="86" r="5" fill="#e2321f" opacity=".45"/><circle cx="124" cy="86" r="5" fill="#e2321f" opacity=".45"/>` : '';
+    const win = L.win ? `<rect x="${x + 22}" y="110" width="${w - 44}" height="22" rx="6" fill="#ffb02e" opacity=".9"/><path d="M${x + 26} 128l6-12M${x + 36} 130l4-14M${x + 48} 128l7-12M${x + 60} 130l3-14" stroke="#c66d0c" stroke-width="3" stroke-linecap="round"/>` : '';
+    return `<svg viewBox="0 0 200 180" aria-hidden="true">
+      <ellipse cx="100" cy="170" rx="${w / 2 + 8}" ry="7" fill="#000" opacity=".18"/>
+      <g fill="#f2a417" stroke="#c66d0c" stroke-width="1.5"><rect x="82" y="96" width="8" height="22" rx="2" transform="rotate(-14 86 118)"/><rect x="95" y="92" width="8" height="26" rx="2"/><rect x="108" y="96" width="8" height="22" rx="2" transform="rotate(14 112 118)"/></g>
+      <rect x="${x}" y="${top}" width="${w}" height="142" rx="28" fill="${L.body}" stroke="var(--line)" stroke-width="4"/>
+      <rect x="${x + 10}" y="${top + 10}" width="14" height="110" rx="7" fill="#fff" opacity=".12"/>
+      ${panel}${faceSvg}
+      <rect x="${x + 12}" y="102" width="${w - 24}" height="54" rx="14" fill="${L.drawer}" stroke="var(--line)" stroke-width="4"/>
+      ${win}
+      <rect x="86" y="${L.win ? 136 : 122}" width="28" height="12" rx="6" fill="#e2321f" stroke="var(--line)" stroke-width="2.5"/>
+    </svg>`;
+  };
+
+  const meter = n => `<div class="meter">${T[lang].ganas}<span>${[1, 2, 3, 4, 5].map(i => `<em class="${i <= n ? 'f' : ''}"></em>`).join('')}</span></div>`;
+  const priceHtml = p => `${p.from ? `<small>${T[lang].from} </small>` : ''}${p.approx ? `<small>${T[lang].approx} </small>` : ''}${eur(p.price)}`;
+  const chromaTile = () => `<div class="tile chroma"><i></i><i></i><i></i><i></i><b>${lang === 'ru' ? 'Здесь мог быть ваш аэрогриль' : 'Aquí va tu freidora'}</b></div>`;
+  const tile = p => p.chroma ? chromaTile() : `<div class="tile${p.img ? ' photo' : ''}">${p.badge ? `<span class="badge">${tr(p.badge)}</span>` : ''}${p.img ? `<img src="${p.img}" alt="${tr(p.name)}" loading="lazy">` : fryer(p.look)}</div>`;
+
+  const list = () => `
+    <div class="lead"><h1>${T[lang].title}</h1><p>${T[lang].lead}</p></div>
+    <div class="grid">${P.map(p => `
+      <a class="card${p.top ? ' top' : ''}${p.chroma ? ' chr' : ''}" href="#${lang}-${p.id}">
+        ${tile(p)}
+        <h3>${tr(p.name)}</h3>
+        <div class="price">${priceHtml(p)}</div>
+        ${p.chroma ? '' : meter(p.ganas)}
+        <p class="desc">${tr(p.desc)}</p>
+        <div class="more">${p.chroma ? (lang === 'ru' ? 'Нажми, если есть идея' : 'Toca si tienes una idea') : T[lang].more} <i>→</i></div>
+      </a>`).join('')}
+    </div>
+    <p class="note">${T[lang].count(P.length)}<br>${T[lang].note}</p>`;
+
+  const detail = p => {
+    const t = T[lang];
+    if (p.chroma) return `
+      <a class="btn ghost back" href="#${lang}">${t.back}</a>
+      <div class="det"><div class="tile-wrap">${chromaTile()}</div>
+        <div><h1>${tr(p.name)}</h1><div class="price">???</div><p class="full">${tr(p.desc)}</p></div></div>`;
+    const rows = p.shops.map(s => `<tr>
+      <td><b>${s.name}</b>${tr(s.note) ? `<br><span class="tag">${tr(s.note)}</span>` : ''}</td>
+      <td class="num">${s.price == null ? '—' : s.approx ? `≈ ${eur(s.price)}` : s.out ? `<span class="out">${eur(s.price)}</span> <span class="tag">${t.soldout}</span>` : eur(s.price)}</td>
+      <td class="go"><a class="btn open" href="${s.url}" target="_blank" rel="noopener">${t.open} ↗</a></td></tr>`).join('');
+    if (p.chroma) return `
+      <a class="btn ghost back" href="#${lang}">${t.back}</a>
+      <div class="det"><div class="tile-wrap">${chromaTile()}</div>
+        <div><h1>${tr(p.name)}</h1><div class="price">???</div><p class="full">${tr(p.desc)}</p></div></div>`;
+    return `
+      <a class="btn ghost back" href="#${lang}">${t.back}</a>
+      <div class="det">
+        <div class="tile-wrap${p.top ? ' top' : ''}">${tile(p)}</div>
+        <div>
+          <h1>${tr(p.name)}</h1>
+          <div class="price">${priceHtml(p)}</div>
+          ${meter(p.ganas)}
+          <p class="full">${tr(p.desc)}</p>
+          <div class="specs">${p.specs.map(s => `<span>${tr(s)}</span>`).join('')}</div>
+          <div class="pc">
+            <div class="plus"><b>${t.plus}</b><ul>${tr(p.plus).map(x => `<li>${x}</li>`).join('')}</ul></div>
+            <div class="minus"><b>${t.minus}</b><ul>${tr(p.minus).map(x => `<li>${x}</li>`).join('')}</ul></div>
+          </div>
+        </div>
+      </div>
+      <div class="shops"><h2>${t.shops}</h2>
+        ${p.shops.length ? `<table class="stack"><thead><tr><th>${t.shop}</th><th class="num">${t.price}</th><th></th></tr></thead><tbody>${rows}<tr class="emptyrow"><td colspan="3">${t.empty}</td></tr></tbody></table>`
+          : `<div class="empty">${t.none}</div>`}
+      </div>
+      <p class="note">${t.note}</p>`;
+  };
+
+  document.getElementById('hero-fig').innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true" style="width:100%;height:auto;overflow:visible">
+    <g class="steam" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" opacity=".7"><path d="M76 22c-8-9 8-14 0-24"/><path d="M100 18c-8-9 8-14 0-24"/><path d="M124 22c-8-9 8-14 0-24"/></g>
+    <g transform="translate(0 20)">${fryer({body: 'var(--body)', drawer: 'var(--red)', w: 130}).replace(/<\/?svg[^>]*>/g, '')}</g></svg>`;
+
+  const home = document.getElementById('v-home'), appView = document.getElementById('v-app'), app = document.getElementById('app');
+  const render = () => {
+    const h = location.hash.slice(1);
+    const m = h.match(/^(es|ru)(?:-(.+))?$/);
+    if (!m) { home.classList.add('on'); appView.classList.remove('on'); document.documentElement.lang = 'es'; return; }
+    lang = m[1];
+    document.documentElement.lang = lang;
+    document.getElementById('t-brand').innerHTML = T[lang].brand;
+    document.getElementById('t-sub').textContent = T[lang].sub;
+    document.getElementById('t-home').textContent = T[lang].home;
+    const p = m[2] && P.find(x => x.id === m[2]);
+    app.innerHTML = p ? detail(p) : list();
+    home.classList.remove('on'); appView.classList.add('on');
+    window.scrollTo(0, 0);
+  };
+  document.getElementById('b-es').addEventListener('click', () => { location.hash = 'es'; });
+  document.getElementById('b-ru').addEventListener('click', () => { location.hash = 'ru'; });
+  document.getElementById('t-home').addEventListener('click', e => { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); render(); });
+  window.addEventListener('hashchange', render);
+  render();
+}
+</script>
+</body>
+</html>
